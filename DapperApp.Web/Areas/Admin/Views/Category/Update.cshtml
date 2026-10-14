@@ -1,0 +1,49 @@
+﻿@model UpdateCategoryDto
+
+@{
+    ViewData["Title"] = "Kategoriyi düzenle";
+}
+
+<section class="shelf-narrow">
+
+    <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="shelf-back">← Kategoriler</a>
+
+    <h1 class="shelf-title">Kategoriyi düzenle</h1>
+    <p class="shelf-lead">Yeni ad, bu kategorideki bütün ürünlerde görünür.</p>
+
+    <div class="preview-rail" aria-hidden="true">
+        <div class="shelf-tag">
+            <span class="tag-code">@Model.CategoryId</span>
+            <span class="tag-body">
+                <span class="tag-name" data-shelf-preview data-placeholder="Kategori adı">@Model.Name</span>
+                <span class="tag-was" hidden data-shelf-was>Şu anki ad: @Model.Name</span>
+            </span>
+        </div>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Category" asp-action="Update" method="post"
+          class="shelf-form" novalidate data-shelf-form data-original="@Model.Name">
+
+        <input type="hidden" asp-for="CategoryId" />
+
+        <label asp-for="Name" class="field-label">Kategori adı</label>
+        <input asp-for="Name" class="field-input" autocomplete="off" autofocus data-shelf-input />
+
+        <div class="field-meta">
+            <span>Kısa ve tanıdık bir ad seçin.</span>
+            <span class="field-count" data-shelf-count></span>
+        </div>
+
+        <span asp-validation-for="Name" class="field-error"></span>
+
+        <div class="form-actions">
+            <button type="submit" class="tag-btn" data-shelf-submit data-busy-text="Kaydediliyor">Değişikliği kaydet</button>
+            <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="cancel-link">Vazgeç</a>
+            <p class="save-hint" aria-live="polite" data-shelf-hint></p>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

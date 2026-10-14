@@ -1,0 +1,116 @@
+﻿@model UpdateProductDto
+
+@{
+    ViewData["Title"] = "Ürünü düzenle";
+    var categories = ViewBag.Categories as SelectList;
+}
+
+<section class="shelf-narrow">
+
+    <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="shelf-back">← Ürünler</a>
+
+    <h1 class="shelf-title">Ürünü düzenle</h1>
+    <p class="shelf-lead">Değişiklikleri kaydedene kadar listede ürünün eski hali görünür.</p>
+
+    <div class="preview-rail" aria-hidden="true">
+        <div class="shelf-tag product-tag" data-bind="#IsActive" data-bind-format="passive">
+            <span class="product-thumb">
+                <span data-bind="#Name" data-bind-format="initial">?</span>
+                <img alt="" hidden data-bind="#ImageUrl" data-bind-format="image" onerror="this.classList.add('is-broken')" />
+            </span>
+            <span class="product-body">
+                <span class="product-name" data-bind="#Name" data-placeholder="Ürün adı">@Model.Name</span>
+                <span class="product-meta">
+                    <span class="product-category" data-bind="#CategoryId" data-bind-format="select" data-placeholder="Kategori"></span>
+                    <span data-bind="#Stock" data-bind-format="stock" data-placeholder="Stok girilmedi"></span>
+                    <span class="product-state" data-bind="#IsActive" data-bind-format="passive-text">Satışta değil</span>
+                </span>
+            </span>
+            <span class="price-tag price-tag-stack">
+                <s class="price-was" hidden data-price-was></s>
+                <span data-bind="#Price" data-bind-format="currency" data-placeholder="₺0,00"></span>
+                <span class="price-off" hidden data-price-off></span>
+            </span>
+        </div>
+    </div>
+
+    <div class="change-summary" hidden data-change-summary>
+        <span class="change-label">Değişenler:</span>
+        <span class="change-list" data-change-list></span>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Product" asp-action="Update" method="post"
+          class="shelf-form" novalidate data-shelf-form data-track-changes>
+
+        <input type="hidden" asp-for="ProductId" />
+
+        <div class="field-grid">
+
+            <div class="field-full">
+                <label asp-for="Name" class="field-label">Ürün adı</label>
+                <input asp-for="Name" class="field-input" autocomplete="off"
+                       data-shelf-input data-track="text" data-label="Ad" />
+                <div class="field-meta">
+                    <span>Müşterinin arayacağı adı yazın.</span>
+                    <span class="field-count" data-shelf-count></span>
+                </div>
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="CategoryId" class="field-label">Kategori</label>
+                <select asp-for="CategoryId" asp-items="categories" class="field-input field-select"
+                        data-track="select" data-label="Kategori">
+                    <option value="">Kategori seçin</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="field-error"></span>
+            </div>
+
+            <div>
+                <span class="field-label">Durum</span>
+                <label class="field-check">
+                    <input asp-for="IsActive" data-track="toggle" data-label="Durum" />
+                    <span>Satışta</span>
+                </label>
+                <p class="field-hint">İşareti kaldırırsanız ürün katalogda görünmez.</p>
+            </div>
+
+            <div>
+                <label asp-for="Price" class="field-label">Fiyat</label>
+                <div class="field-affix">
+                    <span aria-hidden="true">₺</span>
+                    <input asp-for="Price" type="text" inputmode="decimal" class="field-input"
+                           autocomplete="off" data-decimal data-track="price" data-label="Fiyat" />
+                </div>
+                <p class="field-hint">Fiyatı düşürürseniz etikette eski fiyat üstü çizili görünür.</p>
+                <span asp-validation-for="Price" class="field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Stock" class="field-label">Stok adedi</label>
+                <input asp-for="Stock" type="number" min="0" step="1" class="field-input"
+                       data-track="stock" data-label="Stok" />
+                <p class="field-hint">5 ve altında listede uyarı görünür.</p>
+                <span asp-validation-for="Stock" class="field-error"></span>
+            </div>
+
+            <div class="field-full">
+                <label asp-for="ImageUrl" class="field-label">Resim adresi</label>
+                <input asp-for="ImageUrl" type="url" class="field-input" placeholder="https://..."
+                       autocomplete="off" data-track="text" data-label="Resim" />
+                <p class="field-hint">Boş bırakırsanız etikette ürün adının baş harfi görünür.</p>
+                <span asp-validation-for="ImageUrl" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="tag-btn" data-shelf-submit data-busy-text="Kaydediliyor">Değişiklikleri kaydet</button>
+            <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="cancel-link">Vazgeç</a>
+            <p class="save-hint" aria-live="polite" data-change-hint></p>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

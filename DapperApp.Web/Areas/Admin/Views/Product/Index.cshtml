@@ -1,0 +1,109 @@
+﻿@model IEnumerable<ResultProductDto>
+
+@{
+    ViewData["Title"] = "Ürünler";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var productCount = Model.Count();
+    var activeCount = Model.Count(p => p.IsActive);
+}
+
+<section>
+
+    <header class="shelf-head">
+        <div>
+            <h1 class="shelf-title">Ürünler</h1>
+            <p class="shelf-lead">@productCount ürün, @activeCount tanesi satışta.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Product" asp-action="Create" class="tag-btn">Ürün ekle</a>
+    </header>
+
+    @if (productCount == 0)
+    {
+        <div class="shelf-empty">
+            <div class="empty-rack" aria-hidden="true"><span></span></div>
+            <div>
+                <h2 class="empty-title">Raflar boş</h2>
+                <p class="empty-text">Katalog oluşturmak için ilk ürünü ekleyin.</p>
+                <a asp-area="Admin" asp-controller="Product" asp-action="Create" class="tag-btn">Ürün ekle</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="shelf-tools">
+            <label for="productSearch" class="visually-hidden">Ürün ara</label>
+            <input id="productSearch" type="search" class="shelf-search" placeholder="Ürün ya da kategori ara"
+                   autocomplete="off" data-shelf-search />
+            <span class="shelf-result" aria-live="polite" data-shelf-result></span>
+        </div>
+
+        <ul class="shelf-list">
+            @foreach (var item in Model)
+            {
+                var name = item.Name?.Trim();
+                var initial = string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpper(tr);
+                var hasImage = !string.IsNullOrWhiteSpace(item.ImageUrl);
+
+                <li class="shelf-tag product-tag @(item.IsActive ? "" : "is-passive")"
+                    data-shelf-item data-name="@name @item.Category?.Name">
+
+                    <span class="product-thumb" aria-hidden="true">
+                        @initial
+                        @if (hasImage)
+                        {
+                            <img src="@item.ImageUrl" alt="" loading="lazy" onerror="this.classList.add('is-broken')" />
+                        }
+                    </span>
+
+                    <span class="product-body">
+                        <span class="product-name">@name</span>
+                        <span class="product-meta">
+                            <span class="product-category">@item.Category?.Name</span>
+
+                            @if (item.Stock <= 0)
+                            {
+                                <span class="stock-out">Stokta yok</span>
+                            }
+                            else if (item.Stock <= 5)
+                            {
+                                <span class="stock-low">Son @item.Stock adet</span>
+                            }
+                            else
+                            {
+                                <span>@item.Stock adet stokta</span>
+                            }
+
+                            @if (!item.IsActive)
+                            {
+                                <span class="product-state">Satışta değil</span>
+                            }
+                        </span>
+                    </span>
+
+                    <span class="price-tag">@item.Price.ToString("C", tr)</span>
+
+                    <div class="tag-actions">
+                        <a asp-area="Admin" asp-controller="Product" asp-action="Update" asp-route-id="@item.ProductId"
+                           class="tag-link">Düzenle</a>
+
+                        <form asp-area="Admin" asp-controller="Product" asp-action="ChangeStatus" asp-route-id="@item.ProductId"
+                              method="post">
+                            <button type="submit" class="tag-link">@(item.IsActive ? "Satıştan kaldır" : "Satışa al")</button>
+                        </form>
+
+                        <form asp-area="Admin" asp-controller="Product" asp-action="Delete" asp-route-id="@item.ProductId"
+                              method="post"
+                              data-confirm="@name"
+                              data-confirm-title="Ürünü sil"
+                              data-confirm-text="katalogdan kaldırılacak. Bu işlem geri alınamaz."
+                              data-confirm-button="Ürünü sil">
+                            <button type="submit" class="tag-link tag-link-danger">Sil</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        <p class="shelf-noresult" hidden data-shelf-noresult></p>
+    }
+</section>

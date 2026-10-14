@@ -1,0 +1,44 @@
+﻿@model CreateCategoryDto
+
+@{
+    ViewData["Title"] = "Yeni kategori";
+}
+
+<section class="shelf-narrow">
+
+    <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="shelf-back">← Kategoriler</a>
+
+    <h1 class="shelf-title">Yeni kategori</h1>
+    <p class="shelf-lead">Kategori adı, raf etiketinde ve ürün eklerken açılan listede görünür.</p>
+
+    <div class="preview-rail" aria-hidden="true">
+        <div class="shelf-tag">
+            <span class="tag-code">+</span>
+            <span class="tag-name is-placeholder" data-shelf-preview data-placeholder="Kategori adı">Kategori adı</span>
+        </div>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Category" asp-action="Create" method="post"
+          class="shelf-form" novalidate data-shelf-form>
+
+        <label asp-for="Name" class="field-label">Kategori adı</label>
+        <input asp-for="Name" class="field-input" placeholder="Örneğin: Kırtasiye"
+               autocomplete="off" autofocus data-shelf-input />
+
+        <div class="field-meta">
+            <span>Kısa ve tanıdık bir ad seçin.</span>
+            <span class="field-count" data-shelf-count></span>
+        </div>
+
+        <span asp-validation-for="Name" class="field-error"></span>
+
+        <div class="form-actions">
+            <button type="submit" class="tag-btn" data-shelf-submit data-busy-text="Kaydediliyor">Kategoriyi kaydet</button>
+            <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="cancel-link">Vazgeç</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

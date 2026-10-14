@@ -1,0 +1,64 @@
+﻿@model IEnumerable<ResultCategoryDto>
+
+@{
+    ViewData["Title"] = "Kategoriler";
+    var categoryCount = Model.Count();
+}
+
+<section>
+
+    <header class="shelf-head">
+        <div>
+            <h1 class="shelf-title">Kategoriler</h1>
+            <p class="shelf-lead">@categoryCount kategori. Ürünler bu raflara göre gruplanır.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Category" asp-action="Create" class="tag-btn">Kategori ekle</a>
+    </header>
+
+    @if (categoryCount == 0)
+    {
+        <div class="shelf-empty">
+            <div class="empty-rack" aria-hidden="true"><span></span></div>
+            <div>
+                <h2 class="empty-title">Raf boş</h2>
+                <p class="empty-text">Ürünleri gruplamak için ilk kategoriyi ekleyin.</p>
+                <a asp-area="Admin" asp-controller="Category" asp-action="Create" class="tag-btn">Kategori ekle</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="shelf-tools">
+            <label for="categorySearch" class="visually-hidden">Kategori ara</label>
+            <input id="categorySearch" type="search" class="shelf-search" placeholder="Kategori ara"
+                   autocomplete="off" data-shelf-search />
+            <span class="shelf-result" aria-live="polite" data-shelf-result></span>
+        </div>
+
+        <ul class="shelf-list">
+            @foreach (var item in Model)
+            {
+                var name = item.Name?.Trim();
+
+                <li class="shelf-tag" data-shelf-item data-name="@name">
+                    <span class="tag-code" title="Kategori numarası">@item.CategoryId</span>
+                    <span class="tag-name">@name</span>
+                    <div class="tag-actions">
+                        <a asp-area="Admin" asp-controller="Category" asp-action="Update" asp-route-id="@item.CategoryId"
+                           class="tag-link">Düzenle</a>
+                        <form asp-area="Admin" asp-controller="Category" asp-action="Delete" asp-route-id="@item.CategoryId"
+                              method="post"
+                              data-confirm="@name"
+                              data-confirm-title="Kategoriyi sil"
+                              data-confirm-text="rafı listeden kaldırılacak. Bu işlem geri alınamaz."
+                              data-confirm-button="Kategoriyi sil">
+                            <button type="submit" class="tag-link tag-link-danger">Sil</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        <p class="shelf-noresult" hidden data-shelf-noresult></p>
+    }
+</section>

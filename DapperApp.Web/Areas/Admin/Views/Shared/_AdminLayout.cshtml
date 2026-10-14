@@ -1,0 +1,73 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string NavClass(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            ? "admin-nav-link is-active"
+            : "admin-nav-link";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | Yönetim</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/css/admin-shelf.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin-body">
+
+    <a href="#main" class="skip-link">İçeriğe geç</a>
+
+    <header class="admin-bar">
+        <div class="admin-bar-inner">
+            <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="admin-brand">Yönetim</a>
+
+            <nav aria-label="Yönetim menüsü">
+                <ul class="admin-nav">
+                    <li>
+                        <a asp-area="Admin" asp-controller="Category" asp-action="Index"
+                           class="@NavClass("Category")"
+                           aria-current="@(NavClass("Category").Contains("is-active") ? "page" : null)">Kategoriler</a>
+                    </li>
+                    <li>
+                        <span class="admin-nav-link is-disabled" aria-disabled="true">
+                            Ürünler <span class="soon-pill">yakında</span>
+                        </span>
+                    </li>
+                </ul>
+            </nav>
+
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="admin-site-link">Siteye dön</a>
+        </div>
+    </header>
+
+    <main id="main" class="admin-main">
+        @RenderBody()
+    </main>
+
+    <dialog id="shelfConfirm" class="shelf-dialog" aria-labelledby="shelfConfirmTitle">
+        <div class="dialog-rail"></div>
+        <div class="dialog-body">
+            <h2 id="shelfConfirmTitle" class="dialog-title">Kaydı sil</h2>
+            <p class="dialog-text">
+                <strong id="shelfConfirmName"></strong>
+                <span id="shelfConfirmText">kalıcı olarak silinecek. Bu işlem geri alınamaz.</span>
+            </p>
+        </div>
+        <form method="dialog" class="dialog-actions">
+            <button type="submit" value="cancel" class="dialog-cancel" autofocus>Vazgeç</button>
+            <button type="button" id="shelfConfirmButton" class="dialog-delete">Sil</button>
+        </form>
+    </dialog>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/admin-shelf.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

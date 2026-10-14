@@ -1,0 +1,117 @@
+﻿@model CreateProductDto
+
+@{
+    ViewData["Title"] = "Yeni ürün";
+    var categories = ViewBag.Categories as SelectList;
+    var hasCategories = categories != null && categories.Any();
+}
+
+<section class="shelf-narrow">
+
+    <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="shelf-back">← Ürünler</a>
+
+    <h1 class="shelf-title">Yeni ürün</h1>
+    <p class="shelf-lead">Formu doldurdukça etiket önizlemesi güncellenir. Kaydetmeden önce rafta nasıl görüneceğini kontrol edin.</p>
+
+    @if (!hasCategories)
+    {
+        <div class="shelf-empty">
+            <div class="empty-rack" aria-hidden="true"><span></span></div>
+            <div>
+                <h2 class="empty-title">Önce bir kategori gerekli</h2>
+                <p class="empty-text">Her ürün bir rafa ait olmalı. Ürün eklemeden önce en az bir kategori oluşturun.</p>
+                <a asp-area="Admin" asp-controller="Category" asp-action="Create" class="tag-btn">Kategori ekle</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="preview-rail" aria-hidden="true">
+            <div class="shelf-tag product-tag" data-bind="#IsActive" data-bind-format="passive">
+                <span class="product-thumb">
+                    <span data-bind="#Name" data-bind-format="initial">?</span>
+                    <img alt="" hidden data-bind="#ImageUrl" data-bind-format="image" onerror="this.classList.add('is-broken')" />
+                </span>
+                <span class="product-body">
+                    <span class="product-name is-placeholder" data-bind="#Name" data-placeholder="Ürün adı">Ürün adı</span>
+                    <span class="product-meta">
+                        <span class="product-category" data-bind="#CategoryId" data-bind-format="select" data-placeholder="Kategori">Kategori</span>
+                        <span data-bind="#Stock" data-bind-format="stock" data-placeholder="Stok girilmedi"></span>
+                        <span class="product-state" data-bind="#IsActive" data-bind-format="passive-text">Satışta değil</span>
+                    </span>
+                </span>
+                <span class="price-tag" data-bind="#Price" data-bind-format="currency" data-placeholder="₺0,00">₺0,00</span>
+            </div>
+        </div>
+
+        <form asp-area="Admin" asp-controller="Product" asp-action="Create" method="post"
+              class="shelf-form" novalidate data-shelf-form>
+
+            <div class="field-grid">
+
+                <div class="field-full">
+                    <label asp-for="Name" class="field-label">Ürün adı</label>
+                    <input asp-for="Name" class="field-input" placeholder="Örneğin: Buzdolabı"
+                           autocomplete="off" autofocus data-shelf-input />
+                    <div class="field-meta">
+                        <span>Müşterinin arayacağı adı yazın.</span>
+                        <span class="field-count" data-shelf-count></span>
+                    </div>
+                    <span asp-validation-for="Name" class="field-error"></span>
+                </div>
+
+                <div>
+                    <label asp-for="CategoryId" class="field-label">Kategori</label>
+                    <select asp-for="CategoryId" asp-items="categories" class="field-input field-select">
+                        <option value="">Kategori seçin</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="field-error"></span>
+                </div>
+
+                <div>
+                    <span class="field-label">Durum</span>
+                    <label class="field-check">
+                        <input asp-for="IsActive" />
+                        <span>Satışta</span>
+                    </label>
+                    <p class="field-hint">İşareti kaldırırsanız ürün katalogda görünmez.</p>
+                </div>
+
+                <div>
+                    <label asp-for="Price" class="field-label">Fiyat</label>
+                    <div class="field-affix">
+                        <span aria-hidden="true">₺</span>
+                        <input asp-for="Price" type="text" inputmode="decimal" class="field-input"
+                               placeholder="0,00" autocomplete="off" data-decimal />
+                    </div>
+                    <p class="field-hint">Kuruşu virgülle ayırın: 1250,50</p>
+                    <span asp-validation-for="Price" class="field-error"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Stock" class="field-label">Stok adedi</label>
+                    <input asp-for="Stock" type="number" min="0" step="1" class="field-input" />
+                    <p class="field-hint">5 ve altında listede uyarı görünür.</p>
+                    <span asp-validation-for="Stock" class="field-error"></span>
+                </div>
+
+                <div class="field-full">
+                    <label asp-for="ImageUrl" class="field-label">Resim adresi</label>
+                    <input asp-for="ImageUrl" type="url" class="field-input"
+                           placeholder="https://..." autocomplete="off" />
+                    <p class="field-hint">Boş bırakırsanız etikette ürün adının baş harfi görünür.</p>
+                    <span asp-validation-for="ImageUrl" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="tag-btn" data-shelf-submit data-busy-text="Kaydediliyor">Ürünü kaydet</button>
+                <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="cancel-link">Vazgeç</a>
+            </div>
+        </form>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
